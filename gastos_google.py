@@ -3,7 +3,7 @@ import gspread
 from google.oauth2.service_account import Credentials
 from datetime import date
 
-PASSWORD = "TuClaveSegura123"
+PASSWORD = "Mbw044gvn"
 
 password = st.text_input("Contraseña", type="password")
 
@@ -20,6 +20,7 @@ SCOPES = [
 creds = Credentials.from_service_account_info(
     st.secrets["gcp_service_account"],
     scopes=SCOPES
+)
 )
 
 client = gspread.authorize(creds)

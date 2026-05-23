@@ -21,7 +21,7 @@ creds = Credentials.from_service_account_info(
     st.secrets["gcp_service_account"],
     scopes=SCOPES
 )
-)
+
 
 client = gspread.authorize(creds)
 

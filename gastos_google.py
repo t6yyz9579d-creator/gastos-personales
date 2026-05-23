@@ -3,6 +3,13 @@ import gspread
 from google.oauth2.service_account import Credentials
 from datetime import date
 
+PASSWORD = "TuClaveSegura123"
+
+password = st.text_input("Contraseña", type="password")
+
+if password != PASSWORD:
+    st.stop()
+
 st.title("Registro de gastos en Google Sheets")
 
 SCOPES = [
@@ -10,8 +17,8 @@ SCOPES = [
     "https://www.googleapis.com/auth/drive"
 ]
 
-creds = Credentials.from_service_account_file(
-    "credenciales.json",
+creds = Credentials.from_service_account_info(
+    st.secrets["gcp_service_account"],
     scopes=SCOPES
 )
 

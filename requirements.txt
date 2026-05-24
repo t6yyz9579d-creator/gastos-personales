@@ -1,5 +1,5 @@
-streamlit
+flask
+twilio
 gspread
 google-auth
-pandas
-openpyxl
+gunicorn

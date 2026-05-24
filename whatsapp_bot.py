@@ -1,0 +1,82 @@
+from flask import Flask, request
+from twilio.twiml.messaging_response import MessagingResponse
+import gspread
+from google.oauth2.service_account import Credentials
+from datetime import datetime
+import re
+
+app = Flask(__name__)
+
+SCOPES = [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/drive"
+]
+
+creds = Credentials.from_service_account_file(
+    "credenciales.json",
+    scopes=SCOPES
+)
+
+client = gspread.authorize(creds)
+
+SHEET_NAME = "Registro de Gastos"
+sheet = client.open(SHEET_NAME).sheet1
+
+
+def detectar_categoria(texto):
+
+    texto = texto.lower()
+
+    if "uber" in texto or "nafta" in texto:
+        return "Transporte"
+
+    if "super" in texto or "jumbo" in texto:
+        return "Supermercado"
+
+    if "sushi" in texto or "cena" in texto:
+        return "Comida"
+
+    return "Otros"
+
+
+@app.route("/whatsapp", methods=["POST"])
+def whatsapp():
+
+    mensaje = request.values.get("Body", "")
+
+    numeros = re.findall(r'\d+', mensaje)
+
+    if not numeros:
+        respuesta = "No encontré un monto."
+    else:
+
+        monto = numeros[-1]
+
+        descripcion = mensaje.replace(monto, "").strip()
+
+        categoria = detectar_categoria(descripcion)
+
+        fecha = datetime.now().strftime("%Y-%m-%d")
+
+        sheet.append_row([
+            fecha,
+            categoria,
+            descripcion,
+            "WhatsApp",
+            monto,
+            "ARS"
+        ])
+
+        respuesta = f"Gasto registrado ✅\n{descripcion}\n${monto}\nCategoria: {categoria}"
+
+    resp = MessagingResponse()
+    resp.message(respuesta)
+
+    return str(resp)
+
+
+import os
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)

@@ -12,8 +12,13 @@ SCOPES = [
     "https://www.googleapis.com/auth/drive"
 ]
 
-creds = Credentials.from_service_account_file(
-    "credenciales.json",
+import os
+import json
+
+creds_dict = json.loads(os.environ["GOOGLE_CREDS"])
+
+creds = Credentials.from_service_account_info(
+    creds_dict,
     scopes=SCOPES
 )
 

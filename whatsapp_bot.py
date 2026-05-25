@@ -43,6 +43,21 @@ def detectar_categoria(texto):
 
     return "Otros"
 
+def detectar_medio_pago(texto):
+    texto = texto.lower()
+
+    if "efectivo" in texto:
+        return "Efectivo"
+    if "credito" in texto or "crédito" in texto:
+        return "Crédito"
+    if "debito" in texto or "débito" in texto:
+        return "Débito"
+    if "mercado pago" in texto or "mp" in texto:
+        return "Mercado Pago"
+    if "transferencia" in texto or "transferí" in texto or "transferi" in texto:
+        return "Transferencia"
+
+    return "Sin especificar"
 
 @app.route("/whatsapp", methods=["POST"])
 def whatsapp():
@@ -60,17 +75,17 @@ def whatsapp():
         descripcion = mensaje.replace(monto, "").strip()
 
         categoria = detectar_categoria(descripcion)
-
+        medio_pago = detectar_medio_pago(descripcion)
         fecha = datetime.now().strftime("%Y-%m-%d")
 
         sheet.append_row([
-            fecha,
-            categoria,
-            descripcion,
-            "WhatsApp",
-            monto,
-            "ARS"
-        ])
+    fecha,
+    categoria,
+    descripcion,
+    medio_pago,
+    monto,
+    "ARS"
+])
 
         respuesta = f"Gasto registrado ✅\n{descripcion}\n${monto}\nCategoria: {categoria}"
 
